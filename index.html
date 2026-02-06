@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Collision Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light and dark theme">
+    🌙
+  </button>
+
+  <div id="landing-page" class="page active">
+    <div class="landing-content">
+      <div class="menu-card">
+        <h1>Physics Collision Game</h1>
+        <ul class="menu-list" id="menu-list" role="menu">
+          <li class="menu-item active-link" role="menuitem" tabindex="0" data-page="simulation">
+            <span>1. Newton's Collision Lab</span>
+            <span class="enter-badge">Enter</span>
+          </li>
+          <li class="menu-item active-link" role="menuitem" tabindex="0" data-page="skatepark">
+            <span>2. Energy Skate Park</span>
+            <span class="enter-badge">Enter</span>
+          </li>
+          <li class="menu-item active-link" role="menuitem" tabindex="0" data-page="pendulum">
+            <span>3. Pendulum Energy Transfer</span>
+            <span class="enter-badge">Enter</span>
+          </li>
+          <li class="menu-item active-link" role="menuitem" tabindex="0" data-page="orbit-simulator">
+            <span>4. Orbital Planet</span>
+            <span class="enter-badge">Enter</span>
+          </li>
+        </ul>
+      </div>
+      <button type="button" class="quiz-btn" onclick="goToPage('quiz')" aria-label="Open Quiz">
+        <span class="quiz-btn-icon">⚛️</span>
+        <span class="quiz-btn-text">Quiz</span>
+        <span class="quiz-btn-sub">Physics Mastermind</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="simulation-page" class="page">
+    <h1 class="sim-header">Newton's <span>Collision Lab</span></h1>
+    <div class="container">
+      <div class="controls">
+        <button class="btn-back" onclick="goToPage('landing')">← Menu</button>
+        <div class="control-card a">
+          <h4 style="color:var(--accent-a)">Box A (Cyan)</h4>
+          <div>
+            <label>Mass:</label> <input id="massA" type="number" value="2" min="0.1" step="0.1">
+            <label>Vel:</label> <input id="velA" type="number" value="4" step="0.1">
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <button class="btn-start" onclick="toggleSimulation()" id="btn-toggle">Start</button>
+          <button class="btn-reset" onclick="resetSimulation()">Reset</button>
+        </div>
+        <div class="control-card b">
+          <h4 style="color:var(--accent-b)">Box B (Pink)</h4>
+          <div>
+            <label>Mass:</label> <input id="massB" type="number" value="4" min="0.1" step="0.1">
+            <label>Vel:</label> <input id="velB" type="number" value="-2" step="0.1">
+          </div>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="game"></canvas>
+        <div class="stats-overlay" id="stats-display">Waiting to start...</div>
+      </div>
+      <div class="theory-panel" id="theory-math">
+        <h3>Calculations</h3>
+        <p style="font-size:0.8rem; color:#888;">Click "Start" to see the math.</p>
+      </div>
+      <div class="laws-panel">
+        <h3>Newton's Laws in Action</h3>
+        <div class="laws-grid" id="laws-content">
+          <div class="law-card law-1"><strong>1st Law: Inertia</strong><p>Objects stay moving at constant velocity until forces act.</p></div>
+          <div class="law-card law-2"><strong>2nd Law: F=ma</strong><p>Acceleration is produced when forces act on mass.</p></div>
+          <div class="law-card law-3"><strong>3rd Law: Action/Reaction</strong><p>Every action has an equal and opposite reaction.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="skatepark-page" class="page">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1400px; margin-bottom: 10px;">
+      <h1 class="sim-header" style="margin: 0;">Energy <span>Skate Park</span></h1>
+      <button class="btn-back" onclick="goToPage('landing')">← Menu</button>
+    </div>
+    <div class="skatepark-container">
+      <div class="energy-chart">
+        <h4>Energy</h4>
+        <div class="energy-bars">
+          <div class="energy-bar-item"><span style="color: #4caf50;">Kinetic</span><div class="energy-bar"><div class="energy-bar-fill energy-kinetic" id="bar-kinetic" style="width: 0%"></div></div><span class="energy-value" id="value-kinetic">0 J</span></div>
+          <div class="energy-bar-item"><span style="color: #2196f3;">Potential</span><div class="energy-bar"><div class="energy-bar-fill energy-potential" id="bar-potential" style="width: 0%"></div></div><span class="energy-value" id="value-potential">0 J</span></div>
+          <div class="energy-bar-item"><span style="color: #ff9800;">Thermal</span><div class="energy-bar"><div class="energy-bar-fill energy-thermal" id="bar-thermal" style="width: 0%"></div></div><span class="energy-value" id="value-thermal">0 J</span></div>
+          <div class="energy-bar-item"><span style="color: #9e9e9e;">Total</span><div class="energy-bar"><div class="energy-bar-fill energy-total" id="bar-total" style="width: 0%"></div></div><span class="energy-value" id="value-total">0 J</span></div>
+        </div>
+      </div>
+      <div class="speedometer-container">
+        <div class="speedometer">
+          <div class="speed-dial"></div>
+          <div class="speed-needle" id="speed-needle"></div>
+          <div class="speed-value" id="speed-value">0.0 m/s</div>
+        </div>
+      </div>
+      <div class="skatepark-canvas-container">
+        <canvas id="skatepark-canvas"></canvas>
+        <div class="pie-chart-float" id="pie-chart-float" style="display: none;"></div>
+        <div style="position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.7); padding: 8px; border-radius: 6px; font-size: 11px; color: #fff;">Click on track to place skater</div>
+      </div>
+      <div class="skatepark-controls">
+        <div class="control-section">
+          <h4>Display Options</h4>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" id="show-pie" checked><span>Pie Chart</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="show-speed" checked><span>Speed</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="show-path" checked><span>Path</span></label>
+            <label class="checkbox-item"><input type="checkbox" id="stick-track" checked><span>Stick to Track</span></label>
+          </div>
+        </div>
+        <div class="control-section">
+          <h4>Track Shapes</h4>
+          <div class="track-shapes">
+            <button class="track-shape-btn" onclick="changeTrack(0)" title="Straight">─</button>
+            <button class="track-shape-btn" onclick="changeTrack(1)" title="U-Shape">U</button>
+            <button class="track-shape-btn" onclick="changeTrack(2)" title="Loop">○</button>
+            <button class="track-shape-btn active" onclick="changeTrack(3)" title="W-Shape">W</button>
+            <button class="track-shape-btn" onclick="changeTrack(4)" title="Custom">?</button>
+          </div>
+        </div>
+        <div class="control-section">
+          <h4>Speed Control</h4>
+          <div class="slider-group">
+            <div class="slider-label"><span>0 m/s</span><span id="speed-control-value">5.0 m/s</span></div>
+            <input type="range" class="slider" id="speed-control-slider" min="0" max="15" step="0.5" value="5">
+            <div style="text-align: center; margin-top: 5px; font-size: 11px; color: #aaa;">
+              <button class="reset-btn" style="padding: 5px 10px; font-size: 10px; margin-right: 5px;" onclick="applySpeedControl()">Apply</button>
+              <button class="reset-btn" style="padding: 5px 10px; font-size: 10px;" onclick="setSpeedToCurrent()">Use Current</button>
+            </div>
+            <div style="text-align: center; margin-top: 5px; font-size: 10px; color: #888;">Current: <span id="current-speed-display" style="color: var(--accent-a); font-weight: bold;">0.0 m/s</span></div>
+          </div>
+        </div>
+        <div class="control-section">
+          <h4>Friction</h4>
+          <div class="slider-group">
+            <div class="slider-label"><span>None (0.00)</span><span id="friction-value">0.00</span></div>
+            <input type="range" class="slider" id="friction-slider" min="0" max="1" step="0.01" value="0">
+          </div>
+        </div>
+        <div class="control-section">
+          <h4>Gravity</h4>
+          <div class="slider-group">
+            <div class="slider-label"><span>Tiny (0.5×)</span><span id="gravity-value">1.0×</span></div>
+            <input type="range" class="slider" id="gravity-slider" min="0.5" max="2" step="0.1" value="1">
+            <div style="text-align: center; margin-top: 5px; font-size: 11px; color: #aaa;"><span id="gravity-ms2">9.8 m/s²</span></div>
+          </div>
+        </div>
+        <div class="control-section">
+          <h4>Mass</h4>
+          <div class="slider-group">
+            <div class="slider-label"><span>5 kg</span><span id="mass-value">60 kg</span></div>
+            <input type="range" class="slider" id="mass-slider" min="5" max="100" step="5" value="60">
+          </div>
+        </div>
+        <div class="control-section">
+          <h4>Playback</h4>
+          <div class="playback-controls">
+            <button class="pause-btn" id="play-pause-btn" onclick="toggleSkatepark()">Pause</button>
+            <button class="reset-btn" onclick="resetSkatepark()">Restart Skater</button>
+          </div>
+        </div>
+      </div>
+      <div class="display-bottom">
+        <div class="checkbox-group">
+          <label class="checkbox-item"><input type="checkbox" id="show-grid"><span>Grid</span></label>
+          <label class="checkbox-item"><input type="checkbox" id="show-reference"><span>Reference Height</span></label>
+        </div>
+        <div class="data-panel">
+          <h4>Live Data</h4>
+          <div class="data-row"><span class="data-label">Speed:</span><span class="data-value" id="data-speed">0.0 m/s</span></div>
+          <div class="data-row"><span class="data-label">Height:</span><span class="data-value" id="data-height">0.0 m</span></div>
+          <div class="data-row"><span class="data-label">Kinetic Energy:</span><span class="data-value" id="data-ke">0.0 J</span></div>
+          <div class="data-row"><span class="data-label">Potential Energy:</span><span class="data-value" id="data-pe">0.0 J</span></div>
+          <div class="data-row"><span class="data-label">Thermal Energy:</span><span class="data-value" id="data-thermal">0.0 J</span></div>
+          <div class="data-row"><span class="data-label">Total Energy:</span><span class="data-value" id="data-total">0.0 J</span></div>
+          <div class="data-row"><span class="data-label">Mass:</span><span class="data-value" id="data-mass">60 kg</span></div>
+          <div class="data-row"><span class="data-label">Friction (μ):</span><span class="data-value" id="data-friction">0.00</span></div>
+          <div class="data-row"><span class="data-label">Gravity:</span><span class="data-value" id="data-gravity">9.8 m/s²</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORBIT PLANET - Separate full-screen page -->
+  <div id="orbit-page" class="page">
+    <div class="orbit-menu-bar">
+      <button class="btn-back orbit-btn-back" onclick="goToPage('landing')">← Menu</button>
+    </div>
+    <div id="orbit-canvas-wrapper">
+      <canvas id="simCanvas"></canvas>
+    </div>
+    <div id="orbit-ui-layer">
+      <aside id="orbit-controls" class="orbit-panel">
+        <h1>Orbit Lab</h1>
+        <div class="control-group">
+          <div class="label-row">
+            <label>Initial Velocity</label>
+            <span id="val-vel" class="value-readout">2.5</span>
+          </div>
+          <input type="range" id="input-vel" min="0" max="6" step="0.1" value="2.5">
+        </div>
+        <div class="control-group">
+          <div class="label-row">
+            <label>Orbit Radius</label>
+            <span id="val-dist" class="value-readout">200</span>
+          </div>
+          <input type="range" id="input-dist" min="50" max="350" step="10" value="200">
+        </div>
+        <div class="control-group">
+          <div class="label-row">
+            <label>Planet Mass</label>
+            <span id="val-mass" class="value-readout">10</span>
+          </div>
+          <input type="range" id="input-mass" min="1" max="50" step="1" value="10">
+        </div>
+        <div class="btn-group">
+          <button id="btn-start" class="btn-primary">Launch</button>
+          <button id="btn-reset" class="btn-secondary">Reset</button>
+        </div>
+        <div class="legend">
+          <div style="margin-bottom:4px"><span class="dot" style="background:#05ffa1"></span> Velocity Vector</div>
+          <div><span class="dot" style="background:#ff2a6d"></span> Gravity Vector</div>
+        </div>
+      </aside>
+      <aside id="orbit-hud" class="orbit-panel">
+        <h3>Telemetry</h3>
+        <div class="stat-grid">
+          <div class="stat-item">
+            <div class="stat-label">VELOCITY</div>
+            <div class="stat-value" id="disp-vel">0.00</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">DISTANCE</div>
+            <div class="stat-value" id="disp-dist">0</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">G-FORCE</div>
+            <div class="stat-value" id="disp-force">0.00</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">TIME</div>
+            <div class="stat-value" id="disp-time">0</div>
+          </div>
+        </div>
+        <div id="status-indicator" class="status-stable">SYSTEM READY</div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="pendulum-page" class="page">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1600px; margin-bottom: 15px;">
+      <h1 class="sim-header" style="margin: 0;">Pendulum <span>Energy Transfer</span></h1>
+      <button class="btn-back" onclick="goToPage('landing')">← Menu</button>
+    </div>
+    <div class="pendulum-container">
+      <div class="pendulum-energy-panel">
+        <h3>Energy Analysis</h3>
+        <div class="pendulum-energy-bars">
+          <div class="pendulum-energy-item">
+            <div class="pendulum-energy-label"><span style="color: #4caf50;">Kinetic Energy</span><span class="pendulum-slider-value" id="pendulum-ke-value">0.0 J</span></div>
+            <div class="pendulum-energy-bar"><div class="pendulum-energy-fill" id="pendulum-ke-bar" style="width: 0%; background: linear-gradient(90deg, #4caf50, #66bb6a);">0 J</div></div>
+          </div>
+          <div class="pendulum-energy-item">
+            <div class="pendulum-energy-label"><span style="color: #2196f3;">Potential Energy</span><span class="pendulum-slider-value" id="pendulum-pe-value">0.0 J</span></div>
+            <div class="pendulum-energy-bar"><div class="pendulum-energy-fill" id="pendulum-pe-bar" style="width: 0%; background: linear-gradient(90deg, #2196f3, #42a5f5);">0 J</div></div>
+          </div>
+          <div class="pendulum-energy-item">
+            <div class="pendulum-energy-label"><span style="color: #9e9e9e;">Total Energy</span><span class="pendulum-slider-value" id="pendulum-total-value">0.0 J</span></div>
+            <div class="pendulum-energy-bar"><div class="pendulum-energy-fill" id="pendulum-total-bar" style="width: 0%; background: linear-gradient(90deg, #9e9e9e, #bdbdbd);">0 J</div></div>
+          </div>
+        </div>
+        <div class="pendulum-info-panel">
+          <h4>System Information</h4>
+          <div class="pendulum-info-item"><span class="pendulum-info-label">Pendulums:</span><span class="pendulum-info-value" id="pendulum-count">5</span></div>
+          <div class="pendulum-info-item"><span class="pendulum-info-label">Active:</span><span class="pendulum-info-value" id="pendulum-active">1</span></div>
+          <div class="pendulum-info-item"><span class="pendulum-info-label">Collisions:</span><span class="pendulum-info-value" id="pendulum-collisions">0</span></div>
+          <div class="pendulum-info-item"><span class="pendulum-info-label">Period:</span><span class="pendulum-info-value" id="pendulum-period">0.0 s</span></div>
+        </div>
+      </div>
+      <div class="pendulum-canvas-container">
+        <canvas id="pendulum-canvas"></canvas>
+        <div style="position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.7); padding: 10px; border-radius: 8px; font-size: 12px; color: #fff;">
+          <div>Click and drag to pull pendulums</div>
+          <div style="margin-top: 5px; font-size: 10px; color: #aaa;">Release to start motion</div>
+        </div>
+      </div>
+      <div class="pendulum-controls">
+        <div class="pendulum-control-section">
+          <h4>Simulation Control</h4>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="pendulum-btn pendulum-btn-primary" id="pendulum-play-btn" onclick="togglePendulum()">Pause</button>
+            <button class="pendulum-btn pendulum-btn-secondary" onclick="resetPendulum()">Reset</button>
+            <button class="pendulum-btn pendulum-btn-secondary" onclick="releaseFirstPendulum()">Release First</button>
+          </div>
+        </div>
+        <div class="pendulum-control-section">
+          <h4>Pendulum Count</h4>
+          <div class="pendulum-slider-group">
+            <div class="pendulum-slider-label"><span>1</span><span class="pendulum-slider-value" id="pendulum-count-value">5</span></div>
+            <input type="range" class="slider" id="pendulum-count-slider" min="1" max="7" step="1" value="5">
+          </div>
+        </div>
+        <div class="pendulum-control-section">
+          <h4>Mass</h4>
+          <div class="pendulum-slider-group">
+            <div class="pendulum-slider-label"><span>0.5 kg</span><span class="pendulum-slider-value" id="pendulum-mass-value">1.0 kg</span></div>
+            <input type="range" class="slider" id="pendulum-mass-slider" min="0.5" max="3" step="0.1" value="1.0">
+          </div>
+        </div>
+        <div class="pendulum-control-section">
+          <h4>Length</h4>
+          <div class="pendulum-slider-group">
+            <div class="pendulum-slider-label"><span>100 cm</span><span class="pendulum-slider-value" id="pendulum-length-value">200 cm</span></div>
+            <input type="range" class="slider" id="pendulum-length-slider" min="100" max="400" step="10" value="200">
+          </div>
+        </div>
+        <div class="pendulum-control-section">
+          <h4>Gravity</h4>
+          <div class="pendulum-slider-group">
+            <div class="pendulum-slider-label"><span>0.5×</span><span class="pendulum-slider-value" id="pendulum-gravity-value">1.0×</span></div>
+            <input type="range" class="slider" id="pendulum-gravity-slider" min="0.5" max="2" step="0.1" value="1.0">
+          </div>
+        </div>
+        <div class="pendulum-control-section">
+          <h4>Damping</h4>
+          <div class="pendulum-slider-group">
+            <div class="pendulum-slider-label"><span>None</span><span class="pendulum-slider-value" id="pendulum-damping-value">0.00</span></div>
+            <input type="range" class="slider" id="pendulum-damping-slider" min="0" max="0.05" step="0.001" value="0">
+          </div>
+        </div>
+        <div class="pendulum-control-section">
+          <h4>Elasticity</h4>
+          <div class="pendulum-slider-group">
+            <div class="pendulum-slider-label"><span>0%</span><span class="pendulum-slider-value" id="pendulum-elasticity-value">100%</span></div>
+            <input type="range" class="slider" id="pendulum-elasticity-slider" min="0" max="1" step="0.01" value="1">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ PAGE: Physics Mastermind -->
+  <div id="quiz-page" class="page">
+    <div class="quiz-back-bar">
+      <button type="button" class="quiz-back-btn" onclick="goToPage('landing')">← Menu</button>
+    </div>
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <h1><span class="quiz-icon">⚛️</span> Physics Mastermind</h1>
+        <p>Guess the physicist from the clues</p>
+      </div>
+      <div class="quiz-score-container">
+        <div class="quiz-score-badge">🏆 <span id="quiz-score">0</span> points</div>
+        <div class="quiz-score-badge quiz-streak-badge" id="quiz-streak-container" style="display: none;">⚡ <span id="quiz-streak">0</span> streak!</div>
+        <div class="quiz-answered"><span id="quiz-answered">0</span> answered</div>
+      </div>
+      <p class="quiz-progress"><span id="quiz-attempted">0</span> / <span id="quiz-total">12</span> physicists attempted</p>
+      <div class="quiz-clue-card fade-in" id="quiz-clue-card">
+        <div class="quiz-clue-header">
+          <div class="quiz-clue-icon">💡</div>
+          <div class="quiz-clue-meta">
+            <div class="quiz-clue-label">Clue <span id="quiz-clue-num">1</span> of <span id="quiz-clue-total">5</span></div>
+            <div class="quiz-clue-dots" id="quiz-clue-dots"></div>
+          </div>
+        </div>
+        <p class="quiz-clue-text" id="quiz-clue-text">"Loading..."</p>
+      </div>
+      <p class="quiz-points-indicator">Worth: <span id="quiz-potential-points">100</span> points</p>
+      <div class="quiz-input-wrap">
+        <input type="text" class="quiz-game-input" id="quiz-guess-input" placeholder="Who is this physicist?" autocomplete="off">
+        <button type="button" class="quiz-submit-btn" id="quiz-submit-btn">➤</button>
+      </div>
+      <div class="quiz-actions">
+        <button type="button" class="quiz-btn-secondary" id="quiz-hint-btn">❓ Another Clue (<span id="quiz-hint-cost">-20</span> pts)</button>
+        <button type="button" class="quiz-btn-secondary" id="quiz-skip-btn">⏭️ Give Up</button>
+      </div>
+    </div>
+    <div class="quiz-modal-overlay" id="quiz-modal">
+      <div class="quiz-modal">
+        <div class="quiz-modal-icon" id="quiz-modal-icon">✓</div>
+        <h2 id="quiz-modal-title">Brilliant!</h2>
+        <p class="quiz-answer-label">The answer was</p>
+        <p class="quiz-answer-name" id="quiz-modal-answer">Albert Einstein</p>
+        <div class="quiz-points-earned" id="quiz-modal-points">+100 points</div>
+        <div class="quiz-fun-fact">
+          <p class="quiz-fun-fact-label">Fun Fact</p>
+          <p class="quiz-fun-fact-text" id="quiz-modal-fact">Interesting fact here...</p>
+        </div>
+        <button type="button" class="quiz-btn-primary" id="quiz-next-btn">Next Physicist ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="css/js/script.js"></script>
+</body>
+</html>
